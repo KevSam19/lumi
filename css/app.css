@@ -997,3 +997,39 @@ html[data-theme="dark"] .trust-ic{background:rgba(54,191,177,.16);color:#8FE8DA;
   .home-search{margin:-15px 6px 0}
   .grid-2{gap:9px}
 }
+
+/* ---------- v1.2.0: ilustraciones de referencia y pulido ---------- */
+.ref-art{width:100%;height:100%;display:block}
+.hero-art{position:relative;border-radius:22px;overflow:hidden;margin-bottom:14px;aspect-ratio:16/8;box-shadow:var(--shadow-sm);border:1px solid var(--line)}
+.hero-art .ref-art{position:absolute;inset:0}
+.hero-art-tag{position:absolute;left:10px;bottom:10px;background:rgba(14,42,51,.72);color:#fff;font-size:10.5px;font-weight:600;letter-spacing:.04em;padding:4px 10px;border-radius:999px;backdrop-filter:blur(6px)}
+.row-thumb{flex:0 0 58px;width:58px;height:58px;border-radius:16px;overflow:hidden;border:1px solid var(--line);box-shadow:var(--shadow-sm)}
+.row-thumb .ref-art,.row-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.mat-cover-art{width:100%;aspect-ratio:4/3;overflow:hidden}
+.mat-cover-art .ref-art{width:100%;height:100%}
+.row,.tile,.card{transition:transform .18s ease,box-shadow .18s ease}
+.row:active,.tile:active{transform:scale(.985)}
+@media(hover:hover){.row:hover,.tile:hover{transform:translateY(-2px);box-shadow:var(--shadow)}}
+.detail-hero{position:relative}
+.article h3{margin-top:20px}
+.gallery .thumb{transition:transform .2s ease}
+.gallery .g-item:active .thumb{transform:scale(.97)}
+/* Modo nocturno ámbar/rojo para guardias */
+html[data-theme="night"]{
+  --bg:#160B06;--bg-2:#1D0F08;--card:#241209;--card-2:#2C170B;
+  --menta:#3A1E0E;--menta-2:#2A1408;--crema:#241209;
+  --ink:#FFD9B0;--ink-soft:#E0A878;--ink-faint:#A97A52;
+  --verde:#FFB26B;--turquesa:#E07B39;--turquesa-600:#C9652A;--coral:#FF9E7A;--coral-2:#FFB59A;
+  --line:rgba(255,178,107,.14);--line-strong:rgba(255,178,107,.26);
+  --shadow:0 14px 34px rgba(0,0,0,.5);--shadow-sm:0 6px 18px rgba(0,0,0,.4);--shadow-lg:0 26px 64px rgba(0,0,0,.65);
+  color-scheme:dark;
+}
+html[data-theme="night"] body{background:linear-gradient(180deg,#1B0D05,#120702)}
+html[data-theme="night"] .ref-art{filter:sepia(.55) saturate(.75) brightness(.82)}
+html[data-theme="night"] img.thumb,html[data-theme="night"] .gallery img{filter:brightness(.85) sepia(.3)}
+@media(prefers-reduced-motion:reduce){
+  .row,.tile,.card,.gallery .thumb{transition:none}
+  .row:active,.tile:active,.gallery .g-item:active .thumb{transform:none}
+}
+#sp-theme{flex-wrap:wrap}
+#sp-theme button{flex:1 1 42%}

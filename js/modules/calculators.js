@@ -40,9 +40,10 @@ function fieldHTML(f, idx){
       </select>
     </div>`;
   }
+  const isDate = f.type === 'text';
   return `<div class="field">
     <label for="${id}">${esc(f.label)}${f.unit ? ` <span class="hint">(${esc(f.unit)})</span>` : ''}</label>
-    <input class="input" id="${id}" data-key="${f.key}" type="number" inputmode="decimal" step="any" min="0" placeholder="${esc(f.placeholder || '')}" autocomplete="off">
+    <input class="input" id="${id}" data-key="${f.key}" type="${isDate ? 'date' : 'number'}" ${isDate ? '' : 'inputmode="decimal" step="any" min="0"'} placeholder="${esc(f.placeholder || '')}" autocomplete="off">
   </div>`;
 }
 

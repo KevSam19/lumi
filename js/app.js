@@ -187,6 +187,10 @@ function setBar({ title, sub = '', back = false, fallback = '/inicio', path = ''
   document.title = title && title !== 'LUMI' ? `${title} · LUMI` : 'LUMI — Aprende, descubre y cuida';
 }
 
+document.addEventListener('lumi:locked', () => {
+  const path = location.hash.replace(/^#/, '') || '/inicio';
+  if (path.startsWith("/pacientes") || path.startsWith("/espacio")) renderRoute();
+});
 window.addEventListener('lumi:title', e => {
   const d = e.detail || {};
   const base = BASE_TITLES[baseOf(location.hash.slice(1) || '/inicio')] || {};

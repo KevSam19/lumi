@@ -10,6 +10,8 @@ const DEFAULTS = {
   pinEnabled:false,
   pinSalt:'',
   pinVerifier:'',
+  pinFails:0,
+  pinLockUntil:0,
   lastRoute:'/inicio',
   fontSize:'normal'
 };
@@ -42,10 +44,11 @@ export function systemDark(){
 }
 export function applyTheme(){
   const s = settings();
-  const dark = s.theme === 'dark' || (s.theme === 'auto' && systemDark());
-  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  const night = s.theme === 'night';
+  const dark = night || s.theme === 'dark' || (s.theme === 'auto' && systemDark());
+  document.documentElement.dataset.theme = night ? 'night' : (dark ? 'dark' : 'light');
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', dark ? '#0E1A1D' : '#DDF5ED');
+  if (meta) meta.setAttribute('content', night ? '#160B06' : (dark ? '#0E1A1D' : '#DDF5ED'));
 }
 export function toggleTheme(){
   const s = settings();

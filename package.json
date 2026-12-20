@@ -1,1 +1,1 @@
-{"name":"lumi","version":"1.0.0","private":true,"type":"module","description":"LUMI — Aprende, descubre y cuida","scripts":{"start":"python3 -m http.server 4173"}}
+{"name": "lumi", "version": "1.2.0", "private": true, "type": "module", "description": "LUMI — Aprende, descubre y cuida", "scripts": {"start": "python3 -m http.server 4173"}}

@@ -3,6 +3,25 @@ import { settings, saveSettings } from './store.js';
 const enc = new TextEncoder();
 const dec = new TextDecoder();
 let sessionKey = null;
+let idleTimer = null;
+const IDLE_MS = 5 * 60 * 1000;
+const MAX_FAILS = 5;
+const LOCKOUT_MS = 60 * 1000;
+
+function armAutoLock(){
+  clearTimeout(idleTimer);
+  if (!sessionKey) return;
+  idleTimer = setTimeout(() => lock('inactividad'), IDLE_MS);
+}
+function noteActivity(){ if (sessionKey) armAutoLock(); }
+if (typeof document !== 'undefined') {
+  document.addEventListener('visibilitychange', () => { if (document.hidden && sessionKey) lock('oculta'); });
+  ['pointerdown','keydown','touchstart'].forEach(ev => document.addEventListener(ev, noteActivity, { passive:true }));
+}
+export function unlockWaitSeconds(){
+  const until = settings().pinLockUntil || 0;
+  return Math.max(0, Math.ceil((until - Date.now()) / 1000));
+}
 
 export function cryptoAvailable(){
   return !!(globalThis.crypto && crypto.subtle && crypto.getRandomValues);
@@ -59,30 +78,48 @@ export async function setupPin(pin){
   const verifier = await encryptWith(key, 'lumi-vault-ok');
   saveSettings({ pinEnabled:true, pinSalt:toB64(salt), pinVerifier:JSON.stringify(verifier) });
   sessionKey = key;
+  saveSettings({ pinFails:0, pinLockUntil:0 });
+  armAutoLock();
   return true;
 }
 
 export async function unlock(pin){
   if (!pinEnabled()) return true;
   if (!cryptoAvailable()) return false;
+  if (unlockWaitSeconds() > 0) return false;
   try {
     const s = settings();
     const key = await deriveKey(pin, fromB64(s.pinSalt));
     const v = JSON.parse(s.pinVerifier);
     const text = await decryptWith(key, v.iv, v.ct);
-    if (text === 'lumi-vault-ok') { sessionKey = key; return true; }
+    if (text === 'lumi-vault-ok') {
+      sessionKey = key;
+      saveSettings({ pinFails:0, pinLockUntil:0 });
+      armAutoLock();
+      return true;
+    }
+    throw new Error('pin');
+  } catch {
+    const fails = (settings().pinFails || 0) + 1;
+    if (fails >= MAX_FAILS) saveSettings({ pinFails:0, pinLockUntil:Date.now() + LOCKOUT_MS });
+    else saveSettings({ pinFails:fails });
     return false;
-  } catch { return false; }
+  }
 }
 
-export function lock(){ sessionKey = null; }
+export function lock(reason = 'manual'){
+  const was = !!sessionKey;
+  sessionKey = null;
+  clearTimeout(idleTimer);
+  if (was && typeof document !== 'undefined') document.dispatchEvent(new CustomEvent('lumi:locked', { detail:{ reason } }));
+}
 
 export async function disablePin(pin){
   if (!pinEnabled()) return true;
   const ok = await unlock(pin);
   if (!ok) return false;
-  sessionKey = null;
-  saveSettings({ pinEnabled:false, pinSalt:'', pinVerifier:'' });
+  lock();
+  saveSettings({ pinEnabled:false, pinSalt:'', pinVerifier:'', pinFails:0, pinLockUntil:0 });
   return true;
 }
 

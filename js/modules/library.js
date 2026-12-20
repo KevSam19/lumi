@@ -8,6 +8,7 @@ import { getAll } from '../db.js';
 import { go } from '../nav.js';
 import { esc, sheet, emptyState, debounce } from '../ui.js';
 import { searchAll } from '../search.js';
+import { CALCULADORAS } from '../data/calculadoras.js';
 
 export async function render(root){
   let customProcs = [], customMat = [];
@@ -45,6 +46,23 @@ export async function render(root){
           <span class="row-tail">${icon('chevron')}</span>
         </button>`).join('')}
     </div>
+  </section>
+  <section class="section">
+    <div class="section-head"><h2 class="section-title">${icon('calculator')} Herramientas rápidas</h2></div>
+    <div class="grid grid-2">
+      ${CALCULADORAS.slice(-5).map(c => `
+        <button class="tile ${c.color || ''}" data-go="/calculadoras/${c.id}">
+          <span class="tile-ic">${icon(c.icon)}</span>
+          <span class="tile-name">${esc(c.nombre)}</span>
+          <span class="tile-desc">${esc(c.desc)}</span>
+        </button>`).join('')}
+      <button class="tile coral" data-go="/referencias?seccion=escalas">
+        <span class="tile-ic">${icon('clipboard')}</span>
+        <span class="tile-name">Escalas clínicas</span>
+        <span class="tile-desc">Glasgow, Braden, Apgar y más, de bolsillo.</span>
+      </button>
+    </div>
+    <div class="btn-row mt12"><button class="btn ghost block" data-go="/herramientas">${icon('tools')} Ver todas las herramientas (${CALCULADORAS.length} calculadoras)</button></div>
   </section>
   <section class="section">
     <div class="card inset" style="display:flex;gap:12px;align-items:flex-start">

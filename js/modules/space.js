@@ -9,7 +9,8 @@ import { clearFavCache } from '../favs.js';
 import { startTutorial } from '../tutorial.js';
 
 const TURNOS = ['Matutino', 'Vespertino', 'Nocturno', 'Jornada acumulada'];
-export const APP_VERSION = '1.0.0';
+import { APP_VERSION } from '../version.js';
+export { APP_VERSION };
 export const PUBLIC_URL = 'https://kevsam19.github.io/lumi/';
 export const APK_URL = 'https://github.com/KevSam19/lumi/releases/latest';
 
@@ -94,6 +95,7 @@ export async function render(root){
         <button data-theme="light" class="${s.theme === 'light' ? 'on' : ''}">${icon('sun')} Claro</button>
         <button data-theme="dark" class="${s.theme === 'dark' ? 'on' : ''}">${icon('moon')} Oscuro</button>
         <button data-theme="auto" class="${s.theme === 'auto' ? 'on' : ''}">Automático</button>
+        <button data-theme="night" class="${s.theme === 'night' ? 'on' : ''}">${icon('moon')} Nocturno ámbar</button>
       </div>
     </div>
   </section>
@@ -106,7 +108,7 @@ export async function render(root){
         <div class="sw-txt"><b>Protección con PIN</b><span>${pinOn ? (unlocked ? 'Activa · sesión desbloqueada' : 'Activa · sesión bloqueada') : 'Desactivada'}</span></div>
         <span class="badge ${pinOn ? 'blue' : 'gray'}">${pinOn ? (unlocked ? icon('lock') + ' Abierta' : icon('lock') + ' Bloqueada') : 'Sin PIN'}</span>
       </div>
-      <p class="small muted mt12">El PIN cifra los registros de Pacientes personales con AES-GCM y una clave derivada de tu PIN (PBKDF2). Si lo olvidas, los registros cifrados no se pueden recuperar.</p>
+      <p class="small muted mt12">El PIN cifra los registros de Pacientes personales con AES-GCM y una clave derivada de tu PIN (PBKDF2). La sesión se bloquea sola al salir de la app o tras 5 minutos sin uso, y tras 5 intentos fallidos hay una pausa de 1 minuto. Si lo olvidas, los registros cifrados no se pueden recuperar.</p>
       <div class="btn-row mt12">
         ${pinOn ? `
           ${unlocked ? `<button class="btn ghost" id="sp-lock">${icon('lock')} Bloquear ahora</button>` : ''}
@@ -247,28 +249,25 @@ export async function render(root){
 
   root.querySelector('#sp-export').addEventListener('click', async () => {
     try {
-      const [favorites, procedures, material, patientRows] = await Promise.all([
-        getAll('favorites'), getAll('procedures'), getAll('material'), getAll('patients')
+      const ok = await modal({
+        title:'Exportar copia segura',
+        text:'Por seguridad, la copia <b>no incluye pacientes</b> (ni cifrados ni descifrados). Incluye ajustes sin PIN, favoritos, procedimientos, material y fotos. Guárdala en un lugar privado: tus fotos y notas personales van dentro del archivo.',
+        confirmText:'Exportar sin pacientes', iconName:'shield'
+      });
+      if (!ok) return;
+      const [favorites, procedures, material] = await Promise.all([
+        getAll('favorites'), getAll('procedures'), getAll('material')
       ]);
-      let patients = [];
-      let skipped = 0;
-      for (const r of patientRows) {
-        try { const p = await open(r); if (p) patients.push(p); else skipped++; }
-        catch { skipped++; }
-      }
-      const { pinSalt, pinVerifier, pinEnabled: _pe, ...safeSettings } = settings();
+      const { pinSalt, pinVerifier, pinEnabled: _pe, pinFails, pinLockUntil, ...safeSettings } = settings();
       const data = {
-        app:'LUMI', version:APP_VERSION, exportedAt:new Date().toISOString(),
-        settings:safeSettings, recent:getRecent(), favorites, procedures, material, patients
+        app:'LUMI', version:APP_VERSION, exportedAt:new Date().toISOString(), includesPatients:false,
+        settings:safeSettings, recent:getRecent(), favorites, procedures, material, patients:[]
       };
       const d = new Date();
       const stamp = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
       download(`lumi-respaldo-${stamp}.json`, JSON.stringify(data, null, 2), 'application/json');
-      const note = root.querySelector('#sp-export-note');
-      note.textContent = skipped
-        ? `Copia generada. ${skipped} registro(s) cifrado(s) no se incluyeron porque la sesión estaba bloqueada.`
-        : 'Copia generada. Guárdala en un lugar seguro: contiene tus registros personales.';
-      toast('Copia exportada');
+      root.querySelector('#sp-export-note').textContent = 'Copia generada sin pacientes. Guárdala en un lugar privado.';
+      toast('Copia exportada sin pacientes');
     } catch { toast('No se pudo exportar la copia', 'error'); }
   });
 

@@ -7,6 +7,7 @@ import { addRecent } from '../store.js';
 import { go, setTitle } from '../nav.js';
 import { LumiBus } from '../lumi-bus.js';
 import { norm } from '../search.js';
+import { matArt } from '../art.js';
 
 function favMeta(m){ return { key:`mat:${m.id}`, type:'mat', id:m.id, title:m.nombre, sub:m.categoria, route:`/material/${m.id}`, icon:'camera', color:'coral' }; }
 
@@ -16,7 +17,7 @@ async function customList(){
 
 function cover(m){
   if (m.fotos && m.fotos.length) return `<img class="photo" src="${m.fotos[0]}" alt="${esc(m.nombre)}" style="border-radius:0">`;
-  return `<div style="width:100%;aspect-ratio:4/3;border-radius:0;background:linear-gradient(150deg,var(--menta),var(--menta-2));display:grid;place-items:center;color:var(--verde)">${icon(m.icon || 'camera', 'big-ic')}</div>`;
+  return `<div class="mat-cover-art">${matArt(m)}</div>`;
 }
 
 export async function renderList(root){
@@ -121,7 +122,7 @@ export async function renderDetail(root, ctx){
 
   root.innerHTML = `
   <section class="detail-hero">
-    <div class="hero-ic">${icon(m.fotos && m.fotos.length ? 'image' : (m.icon || 'camera'))}</div>
+    <div class="hero-art">${matArt(m)}<span class="hero-art-tag">Ilustración de referencia</span></div>
     <div class="flex wrap mb8"><span class="badge coral">${esc(m.categoria || 'General')}</span>${m.custom ? '<span class="badge amber">Propio</span>' : '<span class="badge gray">Ilustración de referencia</span>'}</div>
     <h1 style="padding-right:56px">${esc(m.nombre)}</h1>
     <p class="lead">${esc(m.descripcion || m.funcion || '')}</p>
@@ -135,7 +136,7 @@ export async function renderDetail(root, ctx){
   <div class="card mt16 center" style="padding:26px 18px">
     <div class="empty" style="border:0;background:none;padding:0">
       <div class="e-ic">${icon(m.icon || 'camera')}</div>
-      <h3>Sin fotografías propias</h3>
+      <h3>Aún sin tu foto</h3>
       <p>${m.custom ? 'Añade una foto real de este material para reconocerlo mejor.' : 'Este elemento es una referencia ilustrada. Añade tu propia foto para tenerlo en tu galería.'}</p>
       ${m.custom ? '<button class="btn sm primary" id="mat-addphoto">' + icon('camera') + ' Añadir foto</button>' : ''}
     </div>

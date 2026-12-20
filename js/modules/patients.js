@@ -4,7 +4,7 @@ import { esc, emptyState, modal, toast, debounce, scrollTop, loadingBlock, fmtDa
 import { go, setTitle } from '../nav.js';
 import { LumiBus } from '../lumi-bus.js';
 import { norm } from '../search.js';
-import { pinEnabled, isUnlocked, unlock, seal, open } from '../secure.js';
+import { pinEnabled, isUnlocked, unlock, seal, open, unlockWaitSeconds } from '../secure.js';
 
 const TURNOS = ['Matutino', 'Vespertino', 'Nocturno', 'Jornada acumulada'];
 const SEXOS = ['No especificado', 'Femenino', 'Masculino', 'Otro'];
@@ -39,9 +39,15 @@ function lockScreen(root, onOk){
   async function tryUnlock(){
     if (pin.length < 4) { msg.textContent = 'El PIN tiene al menos 4 dígitos.'; return; }
     msg.textContent = '';
+    const wait = unlockWaitSeconds();
+    if (wait > 0) { msg.textContent = `Demasiados intentos. Espera ${wait} s para volver a intentarlo.`; return; }
     const ok = await unlock(pin);
     if (ok) { LumiBus.react('success', 1500); onOk(); }
-    else { msg.textContent = 'PIN incorrecto. Inténtalo de nuevo.'; pin = ''; paintDots(); LumiBus.react('error', 1600); }
+    else {
+      const w2 = unlockWaitSeconds();
+      msg.textContent = w2 > 0 ? `Demasiados intentos. Espera ${w2} s.` : 'PIN incorrecto. Inténtalo de nuevo.';
+      pin = ''; paintDots(); LumiBus.react('error', 1600);
+    }
   }
   root.querySelector('#keypad').addEventListener('click', e => {
     const b = e.target.closest('[data-k]'); if (!b) return;

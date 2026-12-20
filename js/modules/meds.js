@@ -6,6 +6,7 @@ import { addRecent } from '../store.js';
 import { go, setTitle } from '../nav.js';
 import { LumiBus } from '../lumi-bus.js';
 import { norm } from '../search.js';
+import { medArt } from '../art.js';
 
 function favMeta(m){
   return { key:`med:${m.id}`, type:'med', id:m.id, title:m.generico, sub:m.grupo, route:`/medicamentos/${m.id}`, icon:'pill', color:'violet' };
@@ -50,7 +51,7 @@ export function renderList(root){
     }
     listEl.innerHTML = results.map(m => `
       <div class="row" role="button" tabindex="0" data-id="${m.id}">
-        <span class="row-ic violet">${icon('pill')}</span>
+        <span class="row-thumb">${medArt(m)}</span>
         <span class="row-body">
           <span class="row-title">${esc(m.generico)}</span>
           <span class="row-sub">${esc(m.grupo)}</span>
@@ -94,7 +95,7 @@ export function renderDetail(root, ctx){
   const meta = favMeta(m);
   root.innerHTML = `
   <section class="detail-hero">
-    <div class="hero-ic">${icon('pill')}</div>
+    <div class="hero-art">${medArt(m)}<span class="hero-art-tag">Ilustración de referencia</span></div>
     <div class="flex wrap mb8"><span class="badge violet">${esc(m.categoria)}</span><span class="badge gray">${esc(m.grupo)}</span></div>
     <h1 style="padding-right:56px">${esc(m.generico)}</h1>
     <p class="lead">${esc(m.comerciales.length ? 'Nombres comerciales: ' + m.comerciales.join(', ') : 'Sin nombres comerciales verificados')}</p>

@@ -7,6 +7,7 @@ import { addRecent } from '../store.js';
 import { go, setTitle, parseRoute } from '../nav.js';
 import { LumiBus } from '../lumi-bus.js';
 import { norm } from '../search.js';
+import { procArt } from '../art.js';
 
 const EMPTY = { nombre:'', categoria:'General', objetivo:'', indicaciones:[], contraindicaciones:[], material:[], preparacion:[], pasos:[], precauciones:[], cuidados:[], referencias:[], fotos:[] };
 
@@ -62,7 +63,7 @@ export async function renderList(root){
     }
     listEl.innerHTML = rows.map(p => `
       <div class="row" role="button" tabindex="0" data-id="${p.id}">
-        <span class="row-ic ${p.custom ? 'amber' : 'blue'}">${icon(p.custom ? 'edit' : (p.icon || 'clipboard'))}</span>
+        <span class="row-thumb">${(p.fotos && p.fotos.length) ? `<img src="${p.fotos[0]}" alt="">` : procArt(p)}</span>
         <span class="row-body">
           <span class="row-title">${esc(p.nombre)} ${p.custom ? '<span class="badge amber">Personalizado</span>' : ''}</span>
           <span class="row-sub">${esc(p.objetivo || '')}</span>
@@ -96,7 +97,11 @@ async function findProc(id){
   let custom = null;
   try { custom = await get('procedures', id); } catch {}
   if (custom) return { ...custom, custom:true };
-  if (built) return { ...built, custom:false };
+  if (built) {
+    let fotos = built.fotos || [];
+    try { const extra = await get('notes', 'proc-fotos:' + id); if (extra && Array.isArray(extra.fotos)) fotos = extra.fotos; } catch {}
+    return { ...built, custom:false, fotos };
+  }
   return null;
 }
 
@@ -133,7 +138,7 @@ export async function renderDetail(root, ctx){
 
   root.innerHTML = `
   <section class="detail-hero">
-    <div class="hero-ic">${icon(p.custom ? 'edit' : (p.icon || 'clipboard'))}</div>
+    <div class="hero-art">${procArt(p)}<span class="hero-art-tag">Ilustración de referencia</span></div>
     <div class="flex wrap mb8"><span class="badge blue">${esc(p.categoria || 'General')}</span>${p.custom ? '<span class="badge amber">Personalizado</span>' : ''}</div>
     <h1 style="padding-right:56px">${esc(p.nombre)}</h1>
     <p class="lead">${esc(p.objetivo || '')}</p>
@@ -143,7 +148,19 @@ export async function renderDetail(root, ctx){
     </div>
   </section>
 
-  ${photoStrip(p.fotos)}
+  <section class="section">
+    <div class="section-head"><h2 class="section-title">${icon('camera')} Mis fotos</h2></div>
+    <div class="card">
+      <p class="small muted">Agrega fotos tuyas de este procedimiento (material, preparación, resultado). Se guardan solo en tu dispositivo.</p>
+      <div class="btn-row mt12">
+        <label class="btn sm primary" for="proc-cam" style="cursor:pointer">${icon('camera')} Tomar foto</label>
+        <input id="proc-cam" type="file" accept="image/*" capture="environment" class="sr-only">
+        <label class="btn sm ghost" for="proc-gal" style="cursor:pointer">${icon('image')} Galería</label>
+        <input id="proc-gal" type="file" accept="image/*" multiple class="sr-only">
+      </div>
+      <div id="proc-myphotos">${photoStrip(p.fotos, true)}</div>
+    </div>
+  </section>
 
   <article class="article">
     ${p.indicaciones && p.indicaciones.length ? `<h3>${icon('checkCircle')} Indicaciones</h3>${list(p.indicaciones)}` : ''}
@@ -171,6 +188,36 @@ export async function renderDetail(root, ctx){
 
   if (!p.custom) paintFavs(root, { [meta.key]: meta });
   wirePhotos(root, p.fotos || []);
+  {
+    let myPhotos = [...(p.fotos || [])];
+    const box = root.querySelector('#proc-myphotos');
+    async function savePhotos(){
+      try {
+        if (p.custom) await put('procedures', { ...p, fotos:myPhotos, updatedAt:Date.now() });
+        else await put('notes', { id:'proc-fotos:' + p.id, fotos:myPhotos, updatedAt:Date.now() });
+      } catch { toast('No se pudo guardar la foto', 'error'); }
+    }
+    function repaint(){
+      box.innerHTML = photoStrip(myPhotos, true) || '<p class="tiny faint mt8">Aún no agregas fotos a este procedimiento.</p>';
+      wirePhotos(box, myPhotos);
+      box.querySelectorAll('[data-del-photo]').forEach(b => b.addEventListener('click', async () => {
+        myPhotos.splice(+b.dataset.delPhoto, 1); await savePhotos(); repaint(); toast('Foto eliminada', 'info');
+      }));
+    }
+    async function addFiles(files){
+      let added = 0;
+      for (const file of files) {
+        if (!file.type.startsWith('image/')) continue;
+        try { myPhotos.push(await fileToDataURL(file, 1200, 0.8)); added++; }
+        catch { toast('No se pudo procesar una imagen', 'error'); }
+      }
+      if (added) { await savePhotos(); repaint(); toast(added === 1 ? 'Foto guardada' : added + ' fotos guardadas'); LumiBus.react('success', 1400); }
+    }
+    const cam = root.querySelector('#proc-cam'), gal = root.querySelector('#proc-gal');
+    if (cam) cam.addEventListener('change', e => { addFiles([...e.target.files]); e.target.value = ''; });
+    if (gal) gal.addEventListener('change', e => { addFiles([...e.target.files]); e.target.value = ''; });
+    repaint();
+  }
   root.querySelector('#proc-dup').addEventListener('click', async () => {
     try {
       const copy = { ...p, id:'p-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), nombre:p.custom ? p.nombre + ' (copia)' : p.nombre, custom:true, createdAt:Date.now(), updatedAt:Date.now() };
