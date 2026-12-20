@@ -138,9 +138,22 @@ function paintBar(){
 
 function escapeHTML(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c])); }
 
+let activeTabId = null;
+
+function moveTabInd(activeId){
+  const ind = tabbar.querySelector('.tab-ind');
+  if (!ind) return;
+  const active = activeId ? tabbar.querySelector(`.tab[data-tab="${activeId}"]`) : null;
+  if (!active) { ind.style.opacity = '0'; return; }
+  ind.style.opacity = '1';
+  ind.style.width = active.offsetWidth + 'px';
+  ind.style.transform = `translateX(${active.offsetLeft}px)`;
+}
+
 function paintTabs(activeId){
+  activeTabId = activeId;
   if (!tabbar.dataset.ready) {
-    tabbar.innerHTML = `<div class="tabbar-inner">${TABS.map(t => `
+    tabbar.innerHTML = `<div class="tabbar-inner"><span class="tab-ind" aria-hidden="true"></span>${TABS.map(t => `
       <button class="tab" data-tab="${t.id}" data-route="${t.route}">
         ${icon(t.icon)}<span>${escapeHTML(t.label)}</span>
       </button>`).join('')}</div>`;
@@ -157,6 +170,7 @@ function paintTabs(activeId){
     t.classList.toggle('on', on);
     if (on) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current');
   });
+  moveTabInd(activeId);
 }
 
 function matchRoute(path){
@@ -194,6 +208,29 @@ function renderNotFound(path){
     actionLabel:'Ir al inicio', actionId:'nf-home'
   });
   view.querySelector('#nf-home').addEventListener('click', () => go('/inicio'));
+}
+
+let revealIO = null;
+function setupReveal(scope){
+  if (revealIO) { try { revealIO.disconnect(); } catch {} revealIO = null; }
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const nodes = Array.from(scope.children).filter(el => el.classList && (el.classList.contains('section') || el.classList.contains('detail-hero') || el.classList.contains('calc-card')));
+  if (!nodes.length) return;
+  if (reduce || typeof IntersectionObserver === 'undefined') { nodes.forEach(n => n.classList.add('reveal', 'in')); return; }
+  let i = 0;
+  revealIO = new IntersectionObserver(entries => {
+    for (const en of entries) {
+      if (!en.isIntersecting) continue;
+      en.target.classList.add('in');
+      if (revealIO) revealIO.unobserve(en.target);
+    }
+  }, { rootMargin: '0px 0px -6% 0px', threshold: 0.05 });
+  for (const n of nodes) {
+    n.classList.add('reveal');
+    n.style.transitionDelay = Math.min(i++, 5) * 50 + 'ms';
+    n.addEventListener('transitionend', () => { n.style.transitionDelay = ''; }, { once:true });
+    revealIO.observe(n);
+  }
 }
 
 let renderSeq = 0;
@@ -259,6 +296,7 @@ async function renderRoute(){
   }
   if (my !== renderSeq) return;
   view.removeAttribute('aria-busy');
+  setupReveal(view);
   window.scrollTo(0, 0);
 }
 
@@ -295,7 +333,8 @@ function init(){
     appbar.classList.toggle('scrolled', window.scrollY > 6);
   }, { passive:true });
 
-  window.addEventListener('resize', () => { if (companion) companion.place(); });
+  window.addEventListener('resize', () => { moveTabInd(activeTabId); if (companion) companion.place(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => moveTabInd(activeTabId)).catch(() => {});
   document.addEventListener('visibilitychange', () => {
     if (document.hidden && companion) companion.touch();
   });

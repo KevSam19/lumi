@@ -5,8 +5,8 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 ANDROID_DIR="$ROOT/android"
-VERSION_NAME="${VERSION_NAME:-1.0.0}"
-VERSION_CODE="${VERSION_CODE:-1}"
+VERSION_NAME="${VERSION_NAME:-1.1.0}"
+VERSION_CODE="${VERSION_CODE:-2}"
 BUILD="${BUILD_DIR:-/tmp/lumi-apk-build}"
 ANDROID_HOME="${ANDROID_HOME:-/tmp/android-build/sdk}"
 JAVA_HOME="${JAVA_HOME:-/tmp/android-build/jdk-17.0.13+11}"

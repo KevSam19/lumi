@@ -1,4 +1,4 @@
-const CACHE = 'lumi-v1.0.0-apk';
+const CACHE = 'lumi-v1.1.0';
 const ASSETS = [
   "assets/fonts/fredoka-400-latin-ext.woff2",
   "assets/fonts/fredoka-400-latin.woff2",
