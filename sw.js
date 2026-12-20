@@ -1,4 +1,4 @@
-const CACHE = 'lumi-v1.2.0';
+const CACHE = 'lumi-v1.2.1';
 const ASSETS = [
   "assets/fonts/fredoka-400-latin-ext.woff2",
   "assets/fonts/fredoka-400-latin.woff2",

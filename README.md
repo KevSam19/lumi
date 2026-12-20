@@ -6,9 +6,9 @@ Disponible como **APK para Android** y como **PWA instalable**: se abre en el na
 
 ## APK para Android
 
-Descarga la última versión desde **[Releases](https://github.com/KevSam19/lumi/releases/latest)** (`LUMI-v1.2.0.apk`, ~480 KB, Android 7.0 o superior).
+Descarga la última versión desde **[Releases](https://github.com/KevSam19/lumi/releases/latest)** (`LUMI-v1.2.1.apk`, ~480 KB, Android 7.0 o superior).
 
-**Novedades de la v1.2.0:** ilustraciones SVG originales de referencia en medicamentos, procedimientos y material médico; fotos propias también en procedimientos incluidos; 5 calculadoras nuevas (Glasgow, NEWS2, superficie quemada, fecha probable de parto y dosis pediátrica con tope) y herramientas rápidas en Biblioteca; privacidad reforzada (la exportación ya no incluye pacientes, bloqueo automático del PIN y pausa tras 5 intentos fallidos); modo nocturno ámbar para guardias y pulido visual.
+**Novedades de la v1.2.1:** ilustraciones SVG originales de referencia en medicamentos, procedimientos y material médico; fotos propias también en procedimientos incluidos; 5 calculadoras nuevas (Glasgow, NEWS2, superficie quemada, fecha probable de parto y dosis pediátrica con tope) y herramientas rápidas en Biblioteca; privacidad reforzada (la exportación ya no incluye pacientes, bloqueo automático del PIN y pausa tras 5 intentos fallidos); modo nocturno ámbar para guardias y pulido visual.
 
 1. Descarga el APK en el teléfono.
 2. Ábrelo y permite la instalación desde esa app si Android lo pide ("Instalar apps desconocidas").
@@ -23,7 +23,7 @@ Requisitos en Linux/macOS: JDK 17, Android SDK con `platforms;android-34` y `bui
 ```bash
 export JAVA_HOME=/ruta/al/jdk-17
 export ANDROID_HOME=/ruta/al/android-sdk
-bash android/build.sh            # genera dist/LUMI-v1.2.0.apk firmado
+bash android/build.sh            # genera dist/LUMI-v1.2.1.apk firmado
 ```
 
 Variables opcionales: `VERSION_NAME`, `VERSION_CODE`, `LUMI_KEYSTORE` (por defecto `~/.lumi-signing/release.keystore`), `LUMI_KS_PASS`, `LUMI_KEY_ALIAS`. Si el keystore no existe, el script lo crea. El certificado de la v1.0.0 tiene huella SHA-256 `4446431f4445c8101d38667c63405ae073e22f45c0ec16f08df6cc2d0eb85bc6`; conserva el keystore para que las actualizaciones se instalen encima sin desinstalar.

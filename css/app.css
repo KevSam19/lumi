@@ -1033,3 +1033,21 @@ html[data-theme="night"] img.thumb,html[data-theme="night"] .gallery img{filter:
 }
 #sp-theme{flex-wrap:wrap}
 #sp-theme button{flex:1 1 42%}
+
+/* ---------- v1.2.1: espacios y legibilidad ---------- */
+.row{align-items:center}
+.row-thumb{flex:0 0 48px;width:48px;height:48px;border-radius:14px}
+.row-body{min-width:0;flex:1}
+.row-title,.row-sub{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.row .fav-btn{flex:0 0 auto}
+.row-tail{flex:0 0 auto;opacity:.55}
+.hero-art{aspect-ratio:16/7;max-height:190px;margin-bottom:12px}
+.mat-cover-art{aspect-ratio:16/10}
+.detail-hero h1{padding-right:0}
+.detail-hero .lead{max-width:100%}
+#app{padding-bottom:calc(var(--nav-h) + 44px + env(safe-area-inset-bottom))}
+@media(max-width:390px){
+  .row{gap:10px;padding:11px}
+  .row-thumb{flex-basis:44px;width:44px;height:44px}
+  .hero-art{aspect-ratio:16/8;max-height:165px}
+}
