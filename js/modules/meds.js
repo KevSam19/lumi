@@ -1,6 +1,6 @@
 import { icon } from '../icons.js';
 import { MEDICAMENTOS, CATEGORIAS_MED } from '../data/medicamentos.js';
-import { esc, emptyState, bullets, sheet, debounce, scrollTop, copyText, toast } from '../ui.js';
+import { esc, emptyState, bullets, sheet, debounce, scrollTop, copyText, shareText, toast } from '../ui.js';
 import { paintFavs } from '../favs.js';
 import { addRecent } from '../store.js';
 import { go, setTitle } from '../nav.js';
@@ -138,7 +138,7 @@ export function renderDetail(root, ctx){
   root.querySelector('#med-back').addEventListener('click', () => go('/medicamentos'));
   root.querySelector('#share-med').addEventListener('click', async () => {
     const text = `${m.generico} — ${m.grupo}\nIndicaciones: ${m.indicaciones.join('; ')}\nCuidados clave: ${m.cuidados[0]}\n(Ficha informativa LUMI; verifica la ficha técnica oficial)`;
-    if (navigator.share) { try { await navigator.share({ title:m.generico, text }); return; } catch {} }
+    if (await shareText({ title:m.generico, text })) { LumiBus.react('success', 1200); return; }
     const ok = await copyText(text);
     toast(ok ? 'Ficha copiada al portapapeles' : 'No se pudo copiar la ficha', ok ? 'ok' : 'error');
     if (ok) LumiBus.react('success', 1500);

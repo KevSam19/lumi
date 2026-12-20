@@ -115,6 +115,9 @@ export function debounce(fn, ms = 220){
 }
 
 export function download(filename, content, mime = 'application/json'){
+  if (globalThis.LumiNative && typeof globalThis.LumiNative.saveText === 'function' && typeof content === 'string') {
+    try { globalThis.LumiNative.saveText(filename, mime, content); return; } catch {}
+  }
   const blob = content instanceof Blob ? content : new Blob([content], { type:mime });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -136,6 +139,21 @@ export async function copyText(text){
     ta.remove();
     return ok;
   } catch { return false; }
+}
+
+export async function shareText({ title = 'LUMI', text = '', url = '' } = {}){
+  try {
+    if (navigator.share) {
+      await navigator.share({ title, text, ...(url ? { url } : {}) });
+      return true;
+    }
+  } catch (e) {
+    if (e && e.name === 'AbortError') return true;
+  }
+  if (globalThis.LumiNative && typeof globalThis.LumiNative.shareText === 'function') {
+    try { globalThis.LumiNative.shareText(title, text + (url ? '\n' + url : '')); return true; } catch {}
+  }
+  return false;
 }
 
 export function fileToDataURL(file, max = 1200, quality = 0.82){

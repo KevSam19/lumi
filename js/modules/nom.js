@@ -1,6 +1,6 @@
 import { icon } from '../icons.js';
 import { NOMS, NOM_AVISO } from '../data/nom.js';
-import { esc, emptyState, bullets, debounce, scrollTop, copyText, toast } from '../ui.js';
+import { esc, emptyState, bullets, debounce, scrollTop, copyText, shareText, toast } from '../ui.js';
 import { paintFavs } from '../favs.js';
 import { addRecent } from '../store.js';
 import { go, setTitle } from '../nav.js';
@@ -119,7 +119,7 @@ export function renderDetail(root, ctx){
   root.querySelector('#nom-back').addEventListener('click', () => go('/nom'));
   root.querySelector('#nom-share').addEventListener('click', async () => {
     const text = `${n.numero} — ${n.titulo}\nTema: ${n.tema}\nResumen LUMI (no sustituye el texto oficial). Consulta el DOF.`;
-    if (navigator.share) { try { await navigator.share({ title:n.numero, text }); return; } catch {} }
+    if (await shareText({ title:n.numero, text })) { LumiBus.react('success', 1200); return; }
     const ok = await copyText(text);
     toast(ok ? 'Resumen copiado al portapapeles' : 'No se pudo copiar el resumen', ok ? 'ok' : 'error');
     if (ok) LumiBus.react('success', 1500);

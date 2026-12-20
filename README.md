@@ -2,7 +2,40 @@
 
 App de bolsillo para estudiantes y profesionales de la salud. Funciona **sin internet**, guarda tus datos **solo en tu dispositivo** y **no usa inteligencia artificial**.
 
-LUMI es una PWA instalable: se abre en el navegador, se agrega a la pantalla de inicio y funciona sin conexión (service worker + caché offline).
+Disponible como **APK para Android** y como **PWA instalable**: se abre en el navegador, se agrega a la pantalla de inicio y funciona sin conexión (service worker + caché offline).
+
+## APK para Android
+
+Descarga la última versión desde **[Releases](https://github.com/KevSam19/lumi/releases/latest)** (`LUMI-v1.0.0.apk`, ~480 KB, Android 7.0 o superior).
+
+1. Descarga el APK en el teléfono.
+2. Ábrelo y permite la instalación desde esa app si Android lo pide ("Instalar apps desconocidas").
+3. Instala y abre **LUMI**. Funciona sin internet desde el primer arranque.
+
+La APK es un contenedor nativo ligero: un `WebView` que sirve los archivos incluidos en el propio APK desde `127.0.0.1` (necesario para módulos ES, IndexedDB, Web Crypto y cifrado con PIN). Incluye selector de archivos/galería, captura con cámara para fotos de material, guardado de exportaciones en `Descargas/LUMI`, compartir con otras apps y navegación con el botón atrás. No pide permisos de cámara, ubicación ni almacenamiento.
+
+### Compilar la APK (sin Gradle)
+
+Requisitos en Linux/macOS: JDK 17, Android SDK con `platforms;android-34` y `build-tools;34.0.0`, `aapt` (incluido en build-tools; en ARM sirve el paquete `aapt` de Ubuntu) y Python 3 con Pillow.
+
+```bash
+export JAVA_HOME=/ruta/al/jdk-17
+export ANDROID_HOME=/ruta/al/android-sdk
+bash android/build.sh            # genera dist/LUMI-v1.0.0.apk firmado
+```
+
+Variables opcionales: `VERSION_NAME`, `VERSION_CODE`, `LUMI_KEYSTORE` (por defecto `~/.lumi-signing/release.keystore`), `LUMI_KS_PASS`, `LUMI_KEY_ALIAS`. Si el keystore no existe, el script lo crea. El certificado de la v1.0.0 tiene huella SHA-256 `4446431f4445c8101d38667c63405ae073e22f45c0ec16f08df6cc2d0eb85bc6`; conserva el keystore para que las actualizaciones se instalen encima sin desinstalar.
+
+Código nativo en `android/`:
+
+```
+android/AndroidManifest.xml
+android/res/values/          Colores y tema
+android/src/com/kevsam19/lumi/MainActivity.java    WebView, selector de archivos, cámara, atrás, estados
+android/src/com/kevsam19/lumi/AssetServer.java     Servidor local 127.0.0.1 para assets/www
+android/src/com/kevsam19/lumi/NativeBridge.java    Guardar exportaciones y compartir
+android/build.sh             Compilación: aapt + javac + d8 + alineado + apksigner
+```
 
 ## Mascota
 

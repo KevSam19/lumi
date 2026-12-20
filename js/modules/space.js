@@ -2,7 +2,7 @@ import { icon } from '../icons.js';
 import { settings, saveSettings, applyTheme, resetSettings, clearRecent, getRecent } from '../store.js';
 import { getAll, put, del, clearAll, dbReady } from '../db.js';
 import { pinEnabled, isUnlocked, setupPin, unlock, lock, disablePin, seal, open, cryptoAvailable } from '../secure.js';
-import { esc, modal, sheet, closeSheet, toast, download, copyText } from '../ui.js';
+import { esc, modal, sheet, closeSheet, toast, download, copyText, shareText } from '../ui.js';
 import { go } from '../nav.js';
 import { LumiBus } from '../lumi-bus.js';
 import { clearFavCache } from '../favs.js';
@@ -10,6 +10,8 @@ import { startTutorial } from '../tutorial.js';
 
 const TURNOS = ['Matutino', 'Vespertino', 'Nocturno', 'Jornada acumulada'];
 export const APP_VERSION = '1.0.0';
+export const PUBLIC_URL = 'https://kevsam19.github.io/lumi/';
+export const APK_URL = 'https://github.com/KevSam19/lumi/releases/latest';
 
 function askPin({ title, text, confirm = false, confirmText = 'Continuar' }){
   return new Promise(resolve => {
@@ -157,6 +159,7 @@ export async function render(root){
       <div class="btn-row mt12">
         <button class="btn sm ghost" id="sp-about">${icon('shield')} Privacidad</button>
         <button class="btn sm ghost" id="sp-share">${icon('share')} Compartir LUMI</button>
+        <a class="btn sm ghost" href="${APK_URL}" target="_blank" rel="noopener noreferrer">${icon('download')} Descargar APK</a>
       </div>
     </div>
   </section>`;
@@ -336,10 +339,8 @@ export async function render(root){
 
   root.querySelector('#sp-share').addEventListener('click', async () => {
     const text = 'LUMI — Aprende, descubre y cuida. Herramientas clínicas de bolsillo que funcionan sin internet.';
-    try {
-      if (navigator.share) { await navigator.share({ title:'LUMI', text, url:location.href.split('#')[0] }); return; }
-    } catch {}
-    const ok = await copyText(text + ' ' + location.href.split('#')[0]);
+    if (await shareText({ title:'LUMI', text, url:PUBLIC_URL })) return;
+    const ok = await copyText(text + ' ' + PUBLIC_URL);
     toast(ok ? 'Enlace copiado' : 'No se pudo compartir', ok ? 'info' : 'error');
   });
 
